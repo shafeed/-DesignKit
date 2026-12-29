@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DesignKit — Studio tools</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1120px,92%);font:16px Arial,sans-serif;color:#191a1b;background:#f8f8f5}header,footer,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between;padding:24px 0}header{border-bottom:1px solid #d8d8d3}strong{font-size:26px;letter-spacing:-1.4px;display:flex;align-items:center;gap:10px}i{background:#ff592e;width:32px;height:32px;border-radius:50% 50% 50% 0;box-shadow:inset -11px 0 #191a1b}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}nav{margin:32px 0 48px}button,select,input{font:inherit;color:inherit;cursor:pointer;border-radius:9px;border:1px solid #dcdcd7;background:white;padding:12px 17px;font-size:14px}button:hover,select:hover{border-color:#333}nav button{background:none;border:none;color:#585854}button.active,.primary{background:#1a1a19;color:white}.primary:hover{background:#413f3e}h1{font-size:clamp(36px,5vw,66px);letter-spacing:-.065em;line-height:1;margin:0}p,footer{color:#656560;line-height:1.5}footer{margin-top:48px;border-top:1px solid #ddd;font-size:13px}.bar{justify-content:space-between;margin-bottom:24px}#strip{display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;overflow:hidden}.chip{height:clamp(260px,39vh,460px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 0 32px}.chip button{background:none;color:inherit;border:none}.chip button:hover{background:#8883}.chip .hex{font:bold clamp(18px,2vw,28px) monospace;letter-spacing:-1px}.chip input[type=color]{width:26px;height:26px;border-radius:50%;background:none;border:1px solid currentColor;padding:4px}.chip input::-webkit-color-swatch-wrapper{padding:0}.chip input::-webkit-color-swatch{border:0;border-radius:50%}.chip .row{width:100%;padding:0 12px;justify-content:space-between}.chip small{font:12px monospace}.bottom{margin-top:20px;justify-content:space-between}.stage{border-radius:16px;padding:6%;margin:24px 0;min-height:300px;background:#eee6dc;overflow-wrap:anywhere}.stage h2{font-size:clamp(38px,6vw,84px);letter-spacing:-.04em;margin:20px 0}.stage article{max-width:520px;font-size:20px;line-height:1.5}input[type=color]{padding:2px;height:42px;vertical-align:middle}input[type=range]{padding:0;accent-color:#191a1b;vertical-align:middle}input[type=file]{max-width:100%}label{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#161616;color:white;border-radius:10px;padding:14px}#notice:empty{display:none}img{max-width:100%;max-height:340px;display:block;margin:16px auto}nav button:hover{box-shadow:0 0 0 1px #ccc}
+@media(max-width:720px){nav{gap:4px;margin:18px 0 30px}nav button{padding:10px}#strip{grid-template-columns:1fr}.chip{height:94px;flex-direction:row;padding:0 10px}.chip .row{width:auto;padding:0}.chip small{display:none}.chip .hex{font-size:22px}.bar{gap:16px}button,select{padding:12px}footer{margin-top:28px}}
+</style>
+<header><strong><i></i>DesignKit</strong><a href="https://github.com/shafeed/-DesignKit">GitHub</a></header>
+<nav aria-label="Tools"></nav>
+<main>
+<section>
+<div class="row bar"><h1>Colour palette</h1><div class="row"><button onclick="copyText(colours.join(', '))">Copy HEX</button><button class="primary" onclick="shuffle()">Generate</button></div></div>
+<div id="strip"></div>
+<div class="row bottom"><p>Click a code to copy it. Lock colours to keep them when generating.</p><button onclick="exportPNG()">Download PNG ↓</button></div>
+</section>
+<section hidden><h1>Type pairing</h1><p>Choose a headline and body font. Click the sample text to edit it.</p>
+<div class="row"><label>Headline <select id="heading"></select></label><label>Body <select id="bodyfont"></select></label><button onclick="copyText(typeCSS)">Copy CSS</button></div>
+<div class="stage"><small>STUDIO NOTES &nbsp; / &nbsp; 01</small><h2 id="sample" contenteditable="plaintext-only">Light, folded.</h2><article id="story" contenteditable="plaintext-only">A sheet of paper, a bamboo frame and a single source of light. Every fold changes how the room feels.</article></div></section>
+<section hidden><h1>Gradient maker</h1><p>Choose two colours and adjust the angle.</p>
+<div class="row"><label>Start <input id="start" type="color" value="#fc5634"></label><label>End <input id="end" type="color" value="#ffc5ef"></label><label>Angle <input type="range" id="angle" max="360" value="120"> <output id="degrees"></output></label><button onclick="copyText($('gradientCode').textContent)">Copy CSS</button></div><div class="stage" id="paint"></div><pre id="gradientCode"></pre></section>
+<section hidden><h1>Image compressor</h1><p>Choose a JPEG, PNG or WebP file. The image stays on your device. JPEG uses a white background.</p>
+<div class="row"><input aria-label="Image" type="file" id="file" accept="image/jpeg,image/png,image/webp"><label>Quality <input type="range" id="quality" min="10" max="100" value="80"> <output id="percent">80%</output></label><select aria-label="Format" id="format"><option>WebP</option><option>JPEG</option></select><button class="primary" id="compress">Compress</button></div>
+<p id="stats" role="status"></p><a id="download" hidden>Download image ↓</a><img id="preview" alt="" hidden></section>
+<section hidden><h1>Contrast checker</h1><p>Check text against a solid background using WCAG AA thresholds.</p>
+<div class="row"><label>Text <input type="color" id="ink" value="#231537"></label><label>Background <input type="color" id="paper" value="#e6dcff"></label><button id="swap">Swap colours</button><button id="use">Use palette ends</button></div><div class="stage" id="test"><h2 id="ratio"></h2>Good design is easy to read.</div><b id="score"></b></section>
+</main>
+<footer><span>DesignKit &nbsp; / &nbsp; By Shafeed P.</span><span>Open source · MIT</span></footer><div id="notice" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const sections=document.querySelectorAll('section');
+['Palette','Typography','Gradient','Compress','Contrast'].forEach((name,i)=>{
+ const btn=document.createElement('button');
+ btn.textContent=name;
+ btn.onclick=()=>sections.forEach((s,j)=>{
+  s.hidden=i!==j;
+  const tab=document.querySelector('nav').children[j];
+  tab.classList.toggle('active',i===j);
+  tab.setAttribute('aria-pressed',i===j);
+ });
+ document.querySelector('nav').append(btn);
+});
+document.querySelector('nav button').click();
+let timer;
+async function copyText(value){
+ try{await navigator.clipboard.writeText(value);$('notice').textContent='Copied';clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',1600)}
+ catch{prompt('Copy this value',value)}
+}
+function luminance(hex){
+ return hex.slice(1).match(/../g).reduce((sum,x,i)=>{
+ const c=parseInt(x,16)/255;
+ return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+ },0)
+}
+const foreground=c=>luminance(c)>.179?'#000':'#fff';
+let colours=['#24223B','#9786F6','#F6B9D4','#FF6237','#F9DC70'],locked=colours.map(()=>false);
+function draw(){
+ $('strip').replaceChildren();
+ colours.forEach((c,i)=>{
+ const chip=document.createElement('div');
+ chip.className='chip';
+ chip.innerHTML='<div class="row"><input type="color" aria-label="Edit colour '+(i+1)+'"><button></button></div><button class="hex"></button><small></small>';
+ const [lock,hex]=chip.querySelectorAll('button'),picker=chip.querySelector('input');
+ function refresh(){
+ const colour=colours[i];
+ chip.style.background=colour;chip.style.color=foreground(colour);
+ hex.textContent=colour;picker.value=colour;
+ chip.querySelector('small').textContent='RGB '+colour.slice(1).match(/../g).map(v=>parseInt(v,16)).join(' ');
+ lock.textContent=locked[i]?'Unlock':'Lock';lock.setAttribute('aria-pressed',locked[i]);
+ }
+ lock.onclick=()=>{locked[i]=!locked[i];refresh()};
+ picker.oninput=()=>{colours[i]=picker.value.toUpperCase();refresh()};
+ hex.onclick=()=>copyText(colours[i]);refresh();$('strip').append(chip);
+ });
+}
+function shuffle(){
+ const ctx=document.createElement('canvas').getContext('2d'),base=Math.random()*360;
+ colours=colours.map((c,i)=>{
+ if(locked[i])return c;
+ ctx.fillStyle='hsl('+(base+[0,18,65,155,175][i])+' '+(50+Math.random()*40)+'% '+[20,57,82,60,79][i]+'%)';
+ return ctx.fillStyle.toUpperCase();
+ });draw()
+}
+function exportPNG(){
+ const canvas=document.createElement('canvas');canvas.width=2000;canvas.height=1100;
+ const ctx=canvas.getContext('2d');
+ colours.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(i*400,0,400,1100);ctx.fillStyle=foreground(c);ctx.font='bold 48px monospace';ctx.textAlign='center';ctx.fillText(c,200+i*400,990)});
+ const a=document.createElement('a');a.href=canvas.toDataURL();a.download='DesignKit.png';a.click()
+}
+draw();
+let typeCSS;
+function pair(){
+ $('sample').style.fontFamily=$('heading').value;$('story').style.fontFamily=$('bodyfont').value;
+ typeCSS='h1 { font-family: '+$('heading').value+'; }\np { font-family: '+$('bodyfont').value+'; }';
+}
+for(const id of ['heading','bodyfont']){
+ for(const f of ['Georgia, serif','Arial, sans-serif','Verdana, sans-serif','Courier New, monospace','Times New Roman, serif','Trebuchet MS, sans-serif','system-ui']){
+ $(id).add(new Option(f.split(',')[0],f))
+ }
+ $(id).onchange=pair;
+}
+$('bodyfont').selectedIndex=1;pair();
+function gradient(){
+ const angle=$('angle').value;
+ $('degrees').textContent=angle+'°';
+ const css='linear-gradient('+angle+'deg, '+$('start').value+', '+$('end').value+')';
+ $('paint').style.background=css;$('gradientCode').textContent='background: '+css+';';
+}
+for(const id of ['start','end','angle'])$(id).oninput=gradient;
+gradient();
+function contrast(){
+ const a=$('ink').value,b=$('paper').value,x=luminance(a),y=luminance(b),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+ $('test').style.color=a;$('test').style.background=b;$('ratio').textContent=r.toFixed(2)+':1';
+ $('score').textContent=r.toFixed(2)+':1 · Normal text '+(r>=4.5?'passes':'fails')+' · Large text '+(r>=3?'passes':'fails');
+}
+$('ink').oninput=$('paper').oninput=contrast;
+$('swap').onclick=()=>{const old=$('ink').value;$('ink').value=$('paper').value;$('paper').value=old;contrast()};
+$('use').onclick=()=>{$('ink').value=colours[0];$('paper').value=colours[4];contrast()};
+contrast();
+let url,job=0;
+function reset(){
+ job++;if(url)URL.revokeObjectURL(url);
+ $('download').hidden=true;$('preview').removeAttribute('src');$('stats').textContent='';$('percent').textContent=$('quality').value+'%';
+}
+for(const id of ['file','format','quality'])$(id).oninput=reset;
+$('compress').onclick=async()=>{
+ reset();const n=job,f=$('file').files[0],mime='image/'+$('format').value.toLowerCase(),q=$('quality').value/100;
+ if(!f){$('stats').textContent='Choose an image first.';return}
+ $('stats').textContent='Compressing…';
+ try{
+ const bitmap=await createImageBitmap(f);
+ const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;
+ const ctx=c.getContext('2d');
+ if(mime==='image/jpeg'){ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height)}
+ ctx.drawImage(bitmap,0,0);bitmap.close();
+ const blob=await new Promise(resolve=>c.toBlob(resolve,mime,q));
+ if(n!==job)return;
+ if(!blob||blob.type!==mime)throw Error();
+ url=URL.createObjectURL(blob);$('preview').src=url;$('preview').hidden=false;
+ const a=$('download');a.href=url;a.download='DesignKit.'+mime.split('/')[1];a.hidden=false;
+ $('stats').textContent=(f.size/1024).toFixed(1)+' KB → '+(blob.size/1024).toFixed(1)+' KB · '+(blob.size<f.size?'Saved '+Math.round(100*(1-blob.size/f.size))+'%':'No size reduction. Try lower quality.');
+ }catch{if(n===job)$('stats').textContent='Could not process this file. Try a smaller image or JPEG output.'}
+};
+</script></html>
